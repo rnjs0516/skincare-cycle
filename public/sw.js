@@ -1,5 +1,5 @@
 // 오프라인 지원: 화면(HTML)은 네트워크 우선(새 버전 반영), 나머지 정적 파일은 캐시 우선
-const CACHE = 'skincare-care-v2';
+const CACHE = 'skincare-care-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png'];
 
 self.addEventListener('install', (e) => {

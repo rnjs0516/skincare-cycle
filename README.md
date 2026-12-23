@@ -1,4 +1,4 @@
-# 뷰티 주기 관리 (Beauty Care Cycle)
+# BeautyCycle
 
 울쎄라·보톡스·레이저제모 같은 **시술**과 커트·펌·네일·속눈썹 같은 **미용**을 기록하면
 다음 권장 시기를 계산해 알려주는 앱입니다. 지금은 PC(Electron) 앱이고, 같은 코드를 나중에 모바일(Capacitor)로 옮길 수 있게 만들었습니다.
@@ -11,11 +11,11 @@ npm run dev        # 개발 모드: Vite + Electron (수정하면 바로 반영)
 npm run dev:web    # 브라우저에서만 확인 (http://127.0.0.1:5173)
 npm start          # 빌드 후 Electron 실행
 npm test           # 주기 계산 로직 테스트
-npm run dist:win   # Windows 설치 파일 생성 → release/SkincareCycle-Setup-<버전>.exe
+npm run dist:win   # Windows 설치 파일 생성 → release/BeautyCycle-Setup-<버전>.exe
 ```
 
 설치 파일은 코드 서명이 없어서 처음 실행할 때 Windows SmartScreen 경고가 뜰 수 있습니다 ("추가 정보" → "실행").
-데이터는 `%APPDATA%\시술 주기 관리`(이전 이름 그대로 유지)에 저장되며, 앱을 삭제해도 데이터는 남습니다.
+데이터는 `%APPDATA%\BeautyCycle`에 저장되며(이전 버전을 쓰던 PC는 기존 `%APPDATA%\시술 주기 관리` 폴더를 그대로 사용), 앱을 삭제해도 데이터는 남습니다.
 버전을 올리려면 `package.json`의 `version`을 바꾼 뒤 다시 빌드하세요.
 
 ## 디자인

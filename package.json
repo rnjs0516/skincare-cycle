@@ -32,7 +32,7 @@
   },
   "build": {
     "appId": "com.local.skincare-care-cycle",
-    "productName": "뷰티 주기 관리",
+    "productName": "BeautyCycle",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -45,7 +45,7 @@
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico",
-      "artifactName": "SkincareCycle-Setup-${version}.exe"
+      "artifactName": "BeautyCycle-Setup-${version}.exe"
     },
     "nsis": {
       "oneClick": false,
@@ -53,7 +53,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "뷰티 주기 관리",
+      "shortcutName": "BeautyCycle",
       "deleteAppDataOnUninstall": false
     }
   }

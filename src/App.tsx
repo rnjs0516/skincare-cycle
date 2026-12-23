@@ -76,7 +76,7 @@ export default function App() {
       </nav>
       <div className="main">
         <header className="topbar">
-          <span className="project-name">뷰티 주기 관리</span>
+          <span className="project-name">BeautyCycle</span>
           <button className="round-btn" onClick={() => setTab('home')} title={alertCount ? `확인할 일정 ${alertCount}건` : '확인할 일정 없음'} aria-label="알림">
             <IconBell />
             {alertCount > 0 && <span className="badge">{alertCount}</span>}

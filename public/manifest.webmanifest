@@ -1,6 +1,6 @@
 {
-  "name": "뷰티 주기 관리",
-  "short_name": "뷰티 주기",
+  "name": "BeautyCycle",
+  "short_name": "BeautyCycle",
   "description": "시술·미용 기록과 다음 권장 시기 관리",
   "lang": "ko",
   "start_url": "./",

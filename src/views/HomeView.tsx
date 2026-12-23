@@ -41,7 +41,7 @@ export function HomeView({ data, update, today, group, setGroup, onGoItems }: Pr
 
   const exportAll = () => {
     const events = statuses.map(toEvent).filter((e) => e !== null);
-    openCalendarFile(`뷰티일정-${today}.ics`, buildIcs(events));
+    openCalendarFile(`BeautyCycle-일정-${today}.ics`, buildIcs(events));
   };
 
   return (
