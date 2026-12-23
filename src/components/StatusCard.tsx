@@ -1,4 +1,4 @@
-﻿import { diffDays, formatDate, formatRange, formatShort } from '../domain/date';
+import { diffDays, formatDate, formatRange, formatShort } from '../domain/date';
 import { STATE_LABELS, describeTiming, type ItemStatus } from '../domain/status';
 import { IconDownload } from './Icons';
 import { GROUP_LABELS } from '../domain/presets';

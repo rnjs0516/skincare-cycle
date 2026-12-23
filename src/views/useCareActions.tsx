@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { BookingModal } from '../components/BookingModal';
 import { RecordModal } from '../components/RecordModal';
 import { setBooking, upsertRecord, type Update } from '../domain/actions';
