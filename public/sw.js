@@ -1,9 +1,10 @@
-// 오프라인 지원: 화면(HTML)은 네트워크 우선(새 버전 반영), 나머지 정적 파일은 캐시 우선
-const CACHE = 'skincare-care-v3';
+// 오프라인 지원: 화면(HTML)과 manifest는 네트워크 우선(앱 이름·새 버전 즉시 반영), 나머지 정적 파일은 캐시 우선
+const CACHE = 'beautycycle-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)));
+  // cache: 'reload' — 브라우저에 남은 예전 파일이 아니라 서버의 최신 파일을 저장
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -12,20 +13,29 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
+function networkFirst(req, key) {
+  return fetch(req, { cache: 'no-cache' })
+    .then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(key, copy));
+      }
+      return res;
+    })
+    .catch(() => caches.match(key));
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html')),
-    );
+    e.respondWith(networkFirst(req, './index.html'));
+    return;
+  }
+  if (url.pathname.endsWith('/manifest.webmanifest')) {
+    e.respondWith(networkFirst(req, req));
     return;
   }
 

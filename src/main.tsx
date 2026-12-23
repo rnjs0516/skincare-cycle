@@ -10,7 +10,7 @@ import './styles.css';
 
 // 웹(https)으로 배포했을 때만 오프라인용 서비스워커 등록 (Electron file://, 개발 서버 제외)
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 
 createRoot(document.getElementById('root')!).render(
