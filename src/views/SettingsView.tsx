@@ -5,6 +5,7 @@ import type { AppData } from '../domain/types';
 import { parseAppData } from '../domain/validate';
 import { downloadText, readTextFile } from '../platform/files';
 import { webNotifier } from '../platform/notifier';
+import { NumberInput } from '../components/NumberInput';
 
 interface Props {
   data: AppData;
@@ -59,7 +60,7 @@ export function SettingsView({ data, update, today }: Props) {
         )}
         <label className="field inline-field">
           <span>권장 기간 시작</span>
-          <input type="number" min={0} max={60} value={data.settings.remindDaysBefore} onChange={(e) => setSettings({ remindDaysBefore: Math.max(0, Number(e.target.value) || 0) })} />
+          <NumberInput min={0} max={60} value={data.settings.remindDaysBefore} onChange={(n) => setSettings({ remindDaysBefore: n })} />
           <span>일 전부터 '곧 받을 시기'로 표시</span>
         </label>
         {canNotify && (
