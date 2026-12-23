@@ -317,3 +317,10 @@ input.switch:focus { box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3); }
 
 .install-hint { display: flex; align-items: center; gap: 10px; }
 .install-hint span { flex: 1; }
+
+/* 통계 연도 선택 */
+.stats-head { display: flex; align-items: center; justify-content: flex-end; margin: 4px 0 10px; }
+.year-switch { display: inline-flex; align-items: center; gap: 2px; background: var(--panel); border-radius: 99px; padding: 2px; }
+.year-switch .icon-btn { width: 30px; height: 30px; color: var(--teal); }
+.year-switch .icon-btn:disabled { color: var(--line); cursor: default; background: none; }
+.year-label { font-family: var(--font-num); font-size: 0.9rem; min-width: 64px; text-align: center; }
