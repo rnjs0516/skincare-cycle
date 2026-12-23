@@ -1,4 +1,4 @@
-import { diffDays, formatDate, formatRange, formatShort } from '../domain/date';
+﻿import { diffDays, formatDate, formatRange, formatShort } from '../domain/date';
 import { STATE_LABELS, describeTiming, type ItemStatus } from '../domain/status';
 import { IconDownload } from './Icons';
 import { GROUP_LABELS } from '../domain/presets';
@@ -54,7 +54,7 @@ export function StatusCard({ s, today, onRecord, onBook, onIcs }: Props) {
       </div>
 
       <footer className="sc-actions">
-        <button className="btn primary" onClick={onRecord}>받음 기록</button>
+        <button className="btn primary" onClick={onRecord}>기록 추가</button>
         <button className="btn outline" onClick={onBook}>{s.booked ? '예약 변경' : '예약일'}</button>
         {(s.booked || s.windowStart) && (
           <button className="btn link" onClick={onIcs} title="휴대폰·PC 캘린더에 알람과 함께 추가">
