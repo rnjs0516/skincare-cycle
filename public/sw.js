@@ -1,5 +1,5 @@
 // 오프라인 지원: 화면(HTML)과 manifest는 네트워크 우선(앱 이름·새 버전 즉시 반영), 나머지 정적 파일은 캐시 우선
-const CACHE = 'beautycycle-v4';
+const CACHE = 'beautycycle-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -29,6 +29,16 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // 앱이 만든 일정(.ics)을 실제 주소처럼 내려준다 → iPhone이 바로 캘린더 '추가' 화면을 띄움
+  if (url.pathname.endsWith('/calendar.ics') && url.searchParams.has('data')) {
+    e.respondWith(
+      new Response(url.searchParams.get('data'), {
+        headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' },
+      }),
+    );
+    return;
+  }
 
   if (req.mode === 'navigate') {
     e.respondWith(networkFirst(req, './index.html'));

@@ -25,13 +25,17 @@ export function downloadText(filename: string, text: string, mime: string) {
 
 /**
  * 캘린더 파일(.ics) 열기.
- * - iPhone: 홈 화면 앱에서는 blob 주소를 새 창으로 열면 빈 화면에서 멈추므로,
- *   공유 시트로 파일을 넘긴다('파일에 저장' 후 파일 앱에서 열면 캘린더 '모두 추가').
- *   공유를 못 쓰면 data: 주소로 직접 연다.
+ * - iPhone: 서비스워커가 ./calendar.ics?data=... 요청에 text/calendar로 응답하므로
+ *   그 주소로 이동하면 캘린더 '추가' 화면이 바로 뜬다. (blob 주소는 홈 화면 앱에서 멈춤)
+ *   서비스워커가 아직 없으면 공유 시트로 파일을 넘긴다('파일에 저장' → 파일 앱에서 '모두 추가').
  * - PC: 다운로드
  */
 export function openCalendarFile(filename: string, ics: string) {
   if (isIOS) {
+    if (navigator.serviceWorker?.controller) {
+      location.href = './calendar.ics?data=' + encodeURIComponent(ics);
+      return;
+    }
     const file = new File([ics], filename, { type: 'text/calendar' });
     if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file] }).catch(() => {});
