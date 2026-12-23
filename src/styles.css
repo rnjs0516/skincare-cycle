@@ -319,8 +319,17 @@ input.switch:focus { box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3); }
 .install-hint span { flex: 1; }
 
 /* 통계 연도 선택 */
-.stats-head { display: flex; align-items: center; justify-content: flex-end; margin: 4px 0 10px; }
+.stats-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
 .year-switch { display: inline-flex; align-items: center; gap: 2px; background: var(--panel); border-radius: 99px; padding: 2px; }
 .year-switch .icon-btn { width: 30px; height: 30px; color: var(--teal); }
 .year-switch .icon-btn:disabled { color: var(--line); cursor: default; background: none; }
 .year-label { font-family: var(--font-num); font-size: 0.9rem; min-width: 64px; text-align: center; }
+
+/* 분류 전환 [전체 | 시술 | 미용] */
+.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--panel); border-radius: 99px; }
+.seg button { border: 0; background: none; color: var(--muted); padding: 6px 16px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: var(--grad); color: #fff; font-weight: 600; }
+.seg button.on .muted { color: rgba(255, 255, 255, 0.8); }
+.seg-wide { display: grid; grid-template-columns: 1fr 1fr; width: 100%; background: var(--bg-2); border-radius: 14px; }
+.seg-wide button { border-radius: 11px; padding: 9px 10px; display: flex; flex-direction: column; align-items: center; gap: 1px; }

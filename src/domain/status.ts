@@ -109,7 +109,7 @@ export function reminderMessage(statuses: ItemStatus[], remindDaysBefore: number
   const targets = statuses.filter((s) => needsAttention(s, remindDaysBefore));
   if (!targets.length) return null;
   const lines = targets.map((s) => `• ${s.item.name}: ${describeTiming(s)}`);
-  return { title: `시술 일정 확인 (${targets.length}건)`, body: lines.join('\n') };
+  return { title: `뷰티 일정 확인 (${targets.length}건)`, body: lines.join('\n') };
 }
 
 /** 사람이 읽는 시점 설명 */

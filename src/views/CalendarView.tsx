@@ -1,20 +1,15 @@
 import { useMemo, useState } from 'react';
-import type { Update } from '../domain/actions';
 import { WEEKDAYS, formatDate, monthGrid } from '../domain/date';
 import { computeAll, type ItemStatus } from '../domain/status';
-import type { AppData, CareItem } from '../domain/types';
+import type { CareItem } from '../domain/types';
+import { GroupTabs, inGroup } from '../components/GroupTabs';
+import type { ViewProps } from './types';
 import { useCareActions } from './useCareActions';
 import { IconChevron, IconChevronLeft } from '../components/Icons';
 
-interface Props {
-  data: AppData;
-  update: Update;
-  today: string;
-}
-
 type Mark = { kind: 'done' | 'booked' | 'window'; item: CareItem; status?: ItemStatus; label: string };
 
-export function CalendarView({ data, update, today }: Props) {
+export function CalendarView({ data, update, today, group, setGroup }: ViewProps) {
   const [ym, setYm] = useState(() => ({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 }));
   const [selected, setSelected] = useState(today);
   const actions = useCareActions(data, update, today);
@@ -22,17 +17,17 @@ export function CalendarView({ data, update, today }: Props) {
   const marks = useMemo(() => {
     const map = new Map<string, Mark[]>();
     const add = (k: string, m: Mark) => map.set(k, [...(map.get(k) ?? []), m]);
-    const items = new Map(data.items.map((i) => [i.id, i]));
+    const items = new Map(data.items.filter((i) => inGroup(i, group)).map((i) => [i.id, i]));
     for (const r of data.records) {
       const item = items.get(r.itemId);
-      if (item) add(r.date, { kind: 'done', item, label: '시술' });
+      if (item) add(r.date, { kind: 'done', item, label: '받음' });
     }
-    for (const s of computeAll(data, today)) {
+    for (const s of computeAll(data, today).filter((x) => inGroup(x.item, group))) {
       if (s.booked) add(s.booked, { kind: 'booked', item: s.item, status: s, label: '예약' });
       else if (s.windowStart) add(s.windowStart, { kind: 'window', item: s.item, status: s, label: '권장 시작' });
     }
     return map;
-  }, [data, today]);
+  }, [data, today, group]);
 
   const cells = monthGrid(ym.y, ym.m);
   const move = (n: number) => setYm(({ y, m }) => {
@@ -40,6 +35,7 @@ export function CalendarView({ data, update, today }: Props) {
     return { y: Math.floor(t / 12), m: t % 12 };
   });
   const dayMarks = marks.get(selected) ?? [];
+  const recordTarget = data.items.find((i) => !i.archived && inGroup(i, group)) ?? data.items.find((i) => !i.archived);
 
   return (
     <section className="page">
@@ -48,6 +44,7 @@ export function CalendarView({ data, update, today }: Props) {
           <p className="eyebrow">캘린더</p>
           <h1>{ym.y}년 {ym.m + 1}월</h1>
         </div>
+        <GroupTabs value={group} onChange={setGroup} />
         <div className="date-nav">
           <button className="icon-btn" onClick={() => move(-1)} aria-label="이전 달"><IconChevronLeft width={18} height={18} /></button>
           <button className="btn ghost" onClick={() => { setYm({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 }); setSelected(today); }}>오늘</button>
@@ -56,7 +53,7 @@ export function CalendarView({ data, update, today }: Props) {
       </header>
 
       <div className="legend small muted">
-        <span><i className="mk done" /> 시술함</span>
+        <span><i className="mk done" /> 받은 날</span>
         <span><i className="mk booked" /> 예약</span>
         <span><i className="mk window" /> 권장 기간 시작</span>
       </div>
@@ -101,8 +98,8 @@ export function CalendarView({ data, update, today }: Props) {
             </li>
           ))}
         </ul>
-        {data.items.some((i) => !i.archived) && selected <= today && (
-          <button className="btn" onClick={() => actions.record(data.items.find((i) => !i.archived)!.id, selected)}>이 날 시술 기록 추가</button>
+        {recordTarget && selected <= today && (
+          <button className="btn" onClick={() => actions.record(recordTarget.id, selected)}>이 날 기록 추가</button>
         )}
       </div>
       {actions.modals}

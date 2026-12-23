@@ -1,6 +1,7 @@
 import { diffDays, formatDate, formatRange, formatShort } from '../domain/date';
 import { STATE_LABELS, describeTiming, type ItemStatus } from '../domain/status';
 import { IconDownload } from './Icons';
+import { GROUP_LABELS } from '../domain/presets';
 
 interface Props {
   s: ItemStatus;
@@ -20,7 +21,7 @@ export function StatusCard({ s, today, onRecord, onBook, onIcs }: Props) {
         <div className="sc-title">
           <h3>{item.name}</h3>
           <p className="muted small">
-            권장 간격 {formatRange(item.min, item.max)}
+            {GROUP_LABELS[item.group]} · {formatRange(item.min, item.max)}마다
             {item.targetSessions ? ` · ${Math.min(s.sessions, item.targetSessions)}/${item.targetSessions}회` : ''}
           </p>
         </div>
@@ -33,7 +34,7 @@ export function StatusCard({ s, today, onRecord, onBook, onIcs }: Props) {
           <div className="sc-timing">{describeTiming(s)}</div>
           <dl className="sc-dates">
             <div>
-              <dt>마지막 시술</dt>
+              <dt>최근 받은 날</dt>
               <dd>{s.last ? formatDate(s.last.date) : '—'}</dd>
             </div>
             <div>
@@ -53,7 +54,7 @@ export function StatusCard({ s, today, onRecord, onBook, onIcs }: Props) {
       </div>
 
       <footer className="sc-actions">
-        <button className="btn primary" onClick={onRecord}>시술 받음</button>
+        <button className="btn primary" onClick={onRecord}>받음 기록</button>
         <button className="btn outline" onClick={onBook}>{s.booked ? '예약 변경' : '예약일'}</button>
         {(s.booked || s.windowStart) && (
           <button className="btn link" onClick={onIcs} title="휴대폰·PC 캘린더에 알람과 함께 추가">
@@ -65,7 +66,7 @@ export function StatusCard({ s, today, onRecord, onBook, onIcs }: Props) {
   );
 }
 
-/** 템플릿의 원형 게이지: 마지막 시술부터 권장 기간 끝까지 경과율 */
+/** 템플릿의 원형 게이지: 최근 받은 날부터 권장 기간 끝까지 경과율 */
 function Ring({ value, label }: { value: number | null; label: string }) {
   const r = 34;
   const c = 2 * Math.PI * r;

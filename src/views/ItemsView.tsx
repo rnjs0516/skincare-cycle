@@ -1,21 +1,18 @@
 import { useState } from 'react';
 import { ItemModal } from '../components/ItemModal';
-import { deleteItem, upsertItem, type Update } from '../domain/actions';
+import { deleteItem, upsertItem } from '../domain/actions';
 import { formatInterval, formatRange } from '../domain/date';
-import { CATEGORY_LABELS } from '../domain/presets';
-import type { AppData, CareItem } from '../domain/types';
+import { CATEGORY_LABELS, GROUP_LABELS } from '../domain/presets';
+import type { CareItem, Group } from '../domain/types';
+import { GroupTabs, inGroup } from '../components/GroupTabs';
+import type { ViewProps } from './types';
 
-interface Props {
-  data: AppData;
-  update: Update;
-  today: string;
-}
-
-export function ItemsView({ data, update }: Props) {
+export function ItemsView({ data, update, group, setGroup }: ViewProps) {
   const [editing, setEditing] = useState<CareItem | 'new' | null>(null);
   const count = (id: string) => data.records.filter((r) => r.itemId === id).length;
-  const active = data.items.filter((i) => !i.archived);
-  const archived = data.items.filter((i) => i.archived);
+  const shown = data.items.filter((i) => inGroup(i, group));
+  const archived = shown.filter((i) => i.archived);
+  const groups: Group[] = group === 'all' ? ['procedure', 'beauty'] : [group];
 
   const row = (i: CareItem) => (
     <li key={i.id}>
@@ -39,13 +36,29 @@ export function ItemsView({ data, update }: Props) {
       <header className="page-head">
         <div>
           <p className="eyebrow">관리 항목</p>
-          <h1>받고 있는 시술</h1>
+          <h1>주기적으로 받는 관리</h1>
         </div>
-        <button className="btn primary" onClick={() => setEditing('new')}>+ 항목 추가</button>
+        <div className="inline">
+          <GroupTabs value={group} onChange={setGroup} />
+          <button className="btn primary" onClick={() => setEditing('new')}>+ 항목 추가</button>
+        </div>
       </header>
 
-      {active.length === 0 && <div className="empty"><p>울쎄라, 보톡스, 제모처럼 주기적으로 받는 시술을 추가하세요.</p></div>}
-      <ul className="item-list">{active.map(row)}</ul>
+      {groups.map((g) => {
+        const list = shown.filter((i) => i.group === g && !i.archived);
+        return (
+          <div key={g}>
+            {groups.length > 1 && <h2 className="section-title">{GROUP_LABELS[g]}</h2>}
+            {list.length === 0 ? (
+              <div className="empty">
+                <p>{g === 'beauty' ? '커트, 펌, 네일, 속눈썹처럼 주기적으로 받는 미용을 추가하세요.' : '울쎄라, 보톡스, 제모처럼 주기적으로 받는 시술을 추가하세요.'}</p>
+              </div>
+            ) : (
+              <ul className="item-list">{list.map(row)}</ul>
+            )}
+          </div>
+        );
+      })}
 
       {archived.length > 0 && (
         <>
@@ -57,6 +70,7 @@ export function ItemsView({ data, update }: Props) {
       {editing && (
         <ItemModal
           initial={editing === 'new' ? undefined : editing}
+          defaultGroup={group === 'beauty' ? 'beauty' : 'procedure'}
           usedColors={data.items.map((i) => i.color)}
           onClose={() => setEditing(null)}
           onSave={(item) => {

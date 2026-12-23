@@ -3,9 +3,12 @@ import { addInterval, addMonths, diffDays, monthGrid } from './date';
 import { buildIcs } from './ics';
 import { computeStatus, describeTiming, reminderMessage } from './status';
 import type { CareItem, CareRecord } from './types';
+import { groupOf } from './presets';
+import { parseAppData } from './validate';
+import { createSampleData } from './sample';
 
 const item = (over: Partial<CareItem> = {}): CareItem => ({
-  id: 'a', name: '턱보톡스', category: 'botox', min: { n: 3, unit: 'month' }, max: { n: 6, unit: 'month' }, color: '#000', archived: false, ...over,
+  id: 'a', name: '턱보톡스', group: 'procedure', category: 'botox', min: { n: 3, unit: 'month' }, max: { n: 6, unit: 'month' }, color: '#000', archived: false, ...over,
 });
 const rec = (date: string, itemId = 'a'): CareRecord => ({ id: date, itemId, date });
 
@@ -77,5 +80,24 @@ describe('ics', () => {
     expect(ics).toContain('DTEND;VALUE=DATE:20270101');
     expect(ics).toContain('SUMMARY:턱보톡스\\, 예약');
     expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(2);
+  });
+});
+
+describe('group', () => {
+  it('세부 분류로 시술/미용을 추정한다', () => {
+    expect(groupOf('botox')).toBe('procedure');
+    expect(groupOf('nail')).toBe('beauty');
+    expect(groupOf('other')).toBe('procedure');
+  });
+  it('group이 없는 이전 데이터는 불러올 때 채워진다', () => {
+    const old = { version: 1, items: [{ id: 'x', name: '턱보톡스', category: 'botox', min: { n: 3, unit: 'month' }, max: { n: 6, unit: 'month' }, color: '#c8735a' }], records: [], settings: {} };
+    const d = parseAppData(old);
+    expect(d.items[0].group).toBe('procedure');
+    expect(d.items[0].archived).toBe(false);
+  });
+  it('예시 데이터는 검증을 통과하고 시술·미용을 모두 포함한다', () => {
+    const d = parseAppData(JSON.parse(JSON.stringify(createSampleData('2026-12-23'))));
+    expect(new Set(d.items.map((i) => i.group))).toEqual(new Set(['procedure', 'beauty']));
+    expect(d.records).toHaveLength(10);
   });
 });

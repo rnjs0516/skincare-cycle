@@ -5,6 +5,7 @@ import { todayKey } from './domain/date';
 import { computeAll, needsAttention, reminderMessage } from './domain/status';
 import { IconBell, IconCalendar, IconGear, IconHome, IconList, IconSpark } from './components/Icons';
 import type { ComponentType, SVGProps } from 'react';
+import type { GroupFilter } from './components/GroupTabs';
 import { localRepository } from './storage/repository';
 import { notifyOncePerDay, webNotifier } from './platform/notifier';
 import { HomeView } from './views/HomeView';
@@ -24,11 +25,22 @@ const TABS: { key: Tab; label: string; Icon: ComponentType<SVGProps<SVGSVGElemen
 ];
 
 const repo = localRepository;
+const GROUP_KEY = 'skincare-care/group-filter';
+const loadGroup = (): GroupFilter => {
+  const g = localStorage.getItem(GROUP_KEY);
+  return g === 'procedure' || g === 'beauty' ? g : 'all';
+};
 
 export default function App() {
   const [data, setData] = useState<AppData>(() => repo.load());
   const [tab, setTab] = useState<Tab>('home');
   const [today, setToday] = useState(todayKey());
+  // 전체/시술/미용 선택은 화면을 옮겨도 유지
+  const [group, setGroupState] = useState<GroupFilter>(loadGroup);
+  const setGroup = useCallback((g: GroupFilter) => {
+    setGroupState(g);
+    localStorage.setItem(GROUP_KEY, g);
+  }, []);
 
   useEffect(() => repo.save(data), [data]);
   const update: Update = useCallback((fn) => setData(fn), []);
@@ -46,7 +58,7 @@ export default function App() {
     return () => clearInterval(id);
   }, [data]);
 
-  const props = { data, update, today };
+  const props = { data, update, today, group, setGroup };
   const alertCount = computeAll(data, today).filter((x) => needsAttention(x, data.settings.remindDaysBefore)).length;
 
   return (
@@ -64,7 +76,7 @@ export default function App() {
       </nav>
       <div className="main">
         <header className="topbar">
-          <span className="project-name">시술 주기 관리</span>
+          <span className="project-name">뷰티 주기 관리</span>
           <button className="round-btn" onClick={() => setTab('home')} title={alertCount ? `확인할 일정 ${alertCount}건` : '확인할 일정 없음'} aria-label="알림">
             <IconBell />
             {alertCount > 0 && <span className="badge">{alertCount}</span>}

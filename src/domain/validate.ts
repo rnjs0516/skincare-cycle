@@ -1,5 +1,5 @@
 import { isDateKey } from './date';
-import { COLORS } from './presets';
+import { COLORS, groupOf } from './presets';
 import { DEFAULT_SETTINGS } from './sample';
 
 // 디자인 변경 전(밝은 테마) 색상 → 새 팔레트로 이전
@@ -25,7 +25,10 @@ export function parseAppData(raw: unknown): AppData {
   const s = isObj(raw.settings) ? raw.settings : {};
   return {
     version: 1,
-    items: items.map((i) => ({ ...i, archived: !!i.archived, color: LEGACY_MAP[i.color] ?? (typeof i.color === 'string' ? i.color : COLORS[0]) })),
+    items: items.map((i) => ({
+      ...i,
+      group: i.group === 'procedure' || i.group === 'beauty' ? i.group : groupOf(i.category),
+      archived: !!i.archived, color: LEGACY_MAP[i.color] ?? (typeof i.color === 'string' ? i.color : COLORS[0]) })),
     records,
     settings: {
       remindDaysBefore: typeof s.remindDaysBefore === 'number' ? s.remindDaysBefore : DEFAULT_SETTINGS.remindDaysBefore,

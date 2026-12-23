@@ -2,7 +2,7 @@
   "name": "skincare-care-cycle",
   "version": "0.1.0",
   "private": true,
-  "description": "피부 시술 주기 관리 앱",
+  "description": "시술·미용 주기 관리 앱",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
@@ -32,7 +32,7 @@
   },
   "build": {
     "appId": "com.local.skincare-care-cycle",
-    "productName": "시술 주기 관리",
+    "productName": "뷰티 주기 관리",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -53,7 +53,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "시술 주기 관리",
+      "shortcutName": "뷰티 주기 관리",
       "deleteAppDataOnUninstall": false
     }
   }

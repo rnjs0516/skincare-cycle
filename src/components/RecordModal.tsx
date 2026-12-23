@@ -16,10 +16,11 @@ export function RecordModal({ items, initial, onSave, onDelete, onClose }: Props
   const [r, setR] = useState<CareRecord>({ id: uid(), itemId: items[0]?.id ?? '', ...initial });
   const set = (patch: Partial<CareRecord>) => setR((x) => ({ ...x, ...patch }));
   const valid = !!r.itemId && isDateKey(r.date);
+  const isBeauty = items.find((i) => i.id === r.itemId)?.group === 'beauty';
 
   return (
     <Modal
-      title={initial.id ? '시술 기록 수정' : '시술 기록'}
+      title={initial.id ? '기록 수정' : '받은 날 기록'}
       onClose={onClose}
       footer={
         <>
@@ -32,16 +33,23 @@ export function RecordModal({ items, initial, onSave, onDelete, onClose }: Props
     >
       <Field label="관리 항목">
         <select value={r.itemId} onChange={(e) => set({ itemId: e.target.value })}>
-          {items.map((i) => (
-            <option key={i.id} value={i.id}>{i.name}</option>
-          ))}
+          {(['procedure', 'beauty'] as const).map((g) => {
+            const list = items.filter((i) => i.group === g);
+            return list.length ? (
+              <optgroup key={g} label={g === 'beauty' ? '미용' : '시술'}>
+                {list.map((i) => (
+                  <option key={i.id} value={i.id}>{i.name}</option>
+                ))}
+              </optgroup>
+            ) : null;
+          })}
         </select>
       </Field>
-      <Field label="시술일">
+      <Field label="받은 날">
         <input type="date" value={r.date} onChange={(e) => set({ date: e.target.value })} />
       </Field>
       <div className="row">
-        <Field label="병원">
+        <Field label="병원·샵">
           <input value={r.clinic ?? ''} onChange={(e) => set({ clinic: e.target.value })} placeholder="선택" />
         </Field>
         <Field label="비용 (원)">
@@ -49,7 +57,7 @@ export function RecordModal({ items, initial, onSave, onDelete, onClose }: Props
         </Field>
       </div>
       <Field label="메모">
-        <textarea rows={3} value={r.memo ?? ''} onChange={(e) => set({ memo: e.target.value })} placeholder="샷 수, 용량(유닛), 담당 의사, 부작용 등" />
+        <textarea rows={3} value={r.memo ?? ''} onChange={(e) => set({ memo: e.target.value })} placeholder={isBeauty ? '담당 디자이너, 스타일, 사용 제품 등' : '샷 수, 용량(유닛), 담당 의사, 부작용 등'} />
       </Field>
     </Modal>
   );

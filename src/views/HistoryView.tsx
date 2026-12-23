@@ -1,24 +1,25 @@
 import { useState } from 'react';
 import { RecordModal } from '../components/RecordModal';
-import { deleteRecord, upsertRecord, type Update } from '../domain/actions';
+import { deleteRecord, upsertRecord } from '../domain/actions';
 import { formatDate } from '../domain/date';
-import type { AppData, CareRecord } from '../domain/types';
-
-interface Props {
-  data: AppData;
-  update: Update;
-  today: string;
-}
+import type { CareRecord } from '../domain/types';
+import { GroupTabs, inGroup } from '../components/GroupTabs';
+import type { ViewProps } from './types';
 
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
-export function HistoryView({ data, update, today }: Props) {
-  const [filter, setFilter] = useState('');
+export function HistoryView({ data, update, today, group, setGroup }: ViewProps) {
+  const [pickedItem, setFilter] = useState('');
   const [editing, setEditing] = useState<(Partial<CareRecord> & { date: string }) | null>(null);
   const items = new Map(data.items.map((i) => [i.id, i]));
 
+  const groupItems = data.items.filter((i) => inGroup(i, group));
+  // 고른 항목이 현재 분류에 없으면 전체로
+  const filter = groupItems.some((i) => i.id === pickedItem) ? pickedItem : '';
+  const groupIds = new Set(groupItems.map((i) => i.id));
+
   const records = data.records
-    .filter((r) => !filter || r.itemId === filter)
+    .filter((r) => groupIds.has(r.itemId) && (!filter || r.itemId === filter))
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const byYear = new Map<string, CareRecord[]>();
@@ -35,16 +36,17 @@ export function HistoryView({ data, update, today }: Props) {
       <header className="page-head">
         <div>
           <p className="eyebrow">기록</p>
-          <h1>시술 기록 {records.length}건</h1>
+          <h1>기록 {records.length}건</h1>
         </div>
         <div className="inline">
+          <GroupTabs value={group} onChange={setGroup} />
           <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="항목 필터">
             <option value="">전체 항목</option>
-            {data.items.map((i) => (
+            {groupItems.map((i) => (
               <option key={i.id} value={i.id}>{i.name}{i.archived ? ' (보관)' : ''}</option>
             ))}
           </select>
-          <button className="btn primary" disabled={!data.items.length} onClick={() => setEditing({ date: today, itemId: filter || data.items.find((i) => !i.archived)?.id })}>
+          <button className="btn primary" disabled={!data.items.length} onClick={() => setEditing({ date: today, itemId: filter || groupItems.find((i) => !i.archived)?.id || data.items.find((i) => !i.archived)?.id })}>
             + 기록 추가
           </button>
         </div>

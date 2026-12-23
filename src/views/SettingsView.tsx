@@ -80,7 +80,7 @@ export function SettingsView({ data, update, today }: Props) {
         <h2 className="section-title">백업</h2>
         <p className="muted small">데이터는 이 기기에만 저장돼요 (PC와 iPhone은 따로 저장). 백업 파일로 기기 간에 옮길 수 있어요.</p>
         <div className="inline">
-          <button className="btn" onClick={() => downloadText(`시술주기-백업-${today}.json`, JSON.stringify(data, null, 2), 'application/json')}>백업 파일 저장</button>
+          <button className="btn" onClick={() => downloadText(`뷰티주기-백업-${today}.json`, JSON.stringify(data, null, 2), 'application/json')}>백업 파일 저장</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>백업 불러오기</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
         </div>

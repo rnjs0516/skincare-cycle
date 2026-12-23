@@ -8,7 +8,7 @@ import type { ItemStatus } from '../domain/status';
 import type { AppData } from '../domain/types';
 import { openCalendarFile } from '../platform/files';
 
-/** 홈·캘린더에서 공통으로 쓰는 "시술 받음 / 예약 / 캘린더 추가" 동작 */
+/** 홈·캘린더에서 공통으로 쓰는 "받음 기록 / 예약 / 캘린더 추가" 동작 */
 export function useCareActions(data: AppData, update: Update, today: string) {
   const [recordFor, setRecordFor] = useState<{ itemId: string; date: string } | null>(null);
   const [bookFor, setBookFor] = useState<ItemStatus | null>(null);
