@@ -16,7 +16,7 @@ export type Category =
   // 공통
   | 'other';
 
-/** 관리 항목: 주기적으로 받는 시술·미용 하나 (예: "레이저제모 - 겨드랑이", "젤네일") */
+/** 관리 항목: 주기적으로 받는 시술·미용 하나 (예: "레이저제모", "젤네일") */
 export interface CareItem {
   id: string;
   name: string;
